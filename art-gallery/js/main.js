@@ -2,7 +2,6 @@
   "use strict";
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const supportsPin = window.matchMedia("(min-width: 900px)").matches && !prefersReducedMotion;
 
   /* ---------------- Header scroll state ---------------- */
   const header = document.getElementById("siteHeader");
@@ -27,9 +26,9 @@
     })
   );
 
-  /* ---------------- Cursor glow ---------------- */
+  /* ---------------- Cursor mark (hard-edged, not a soft glow) ---------------- */
   if (!prefersReducedMotion && window.matchMedia("(hover: hover)").matches) {
-    const cursor = document.querySelector(".cursor-glow");
+    const cursor = document.querySelector(".cursor-mark");
     let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
     let tx = cx, ty = cy;
 
@@ -38,21 +37,21 @@
       cursor.classList.add("is-visible");
     }, { passive: true });
 
-    document.querySelectorAll("a, button, .frame").forEach((el) => {
+    document.querySelectorAll("a, button, .plate").forEach((el) => {
       el.addEventListener("mouseenter", () => cursor.classList.add("is-active"));
       el.addEventListener("mouseleave", () => cursor.classList.remove("is-active"));
     });
 
     const raf = () => {
-      cx += (tx - cx) * 0.16;
-      cy += (ty - cy) * 0.16;
-      cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+      cx += (tx - cx) * 0.2;
+      cy += (ty - cy) * 0.2;
+      cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%) rotate(45deg)`;
       requestAnimationFrame(raf);
     };
     requestAnimationFrame(raf);
   }
 
-  /* ---------------- Scroll reveal ---------------- */
+  /* ---------------- Scroll reveal (shutter) ---------------- */
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !prefersReducedMotion) {
     const io = new IntersectionObserver(
@@ -71,8 +70,8 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  /* ---------------- Scroll-driven gallery ---------------- */
-  const gallerySection = document.getElementById("gallery");
+  /* ---------------- The Corridor: scroll-driven gallery ---------------- */
+  const corridorSection = document.getElementById("corridor");
   const artworks = Array.from(document.querySelectorAll(".artwork"));
   const total = artworks.length;
 
@@ -81,8 +80,7 @@
   const artTitleEl = document.getElementById("artTitle");
   const artMetaEl = document.getElementById("artMeta");
   const artDescEl = document.getElementById("artDesc");
-  const progressBar = document.getElementById("galleryProgressBar");
-  const dotsWrap = document.getElementById("galleryDots");
+  const railWrap = document.getElementById("corridorRail");
 
   idxTotalEl.textContent = String(total).padStart(2, "0");
 
@@ -92,10 +90,10 @@
     desc: art.querySelector(".artwork-desc").textContent,
   }));
 
-  dotsWrap.innerHTML = artworkData
-    .map((_, i) => `<button type="button" data-goto="${i}" aria-label="Go to artwork ${i + 1}"${i === 0 ? ' class="active"' : ""}></button>`)
+  railWrap.innerHTML = artworkData
+    .map((_, i) => `<button type="button" class="tick${i === 0 ? " current" : ""}" data-goto="${i}" aria-label="Go to room ${i + 1}"></button>`)
     .join("");
-  const dotEls = Array.from(dotsWrap.querySelectorAll("button"));
+  const tickEls = Array.from(railWrap.querySelectorAll(".tick"));
 
   let activeIndex = 0;
   function setActive(index) {
@@ -108,7 +106,10 @@
       art.querySelector(".artwork-surface").setAttribute("aria-hidden", String(!isActive));
     });
 
-    dotEls.forEach((dot, i) => dot.classList.toggle("active", i === index));
+    tickEls.forEach((tick, i) => {
+      tick.classList.toggle("done", i < index);
+      tick.classList.toggle("current", i === index);
+    });
 
     idxCurrentEl.textContent = String(index + 1).padStart(2, "0");
     artTitleEl.textContent = artworkData[index].title;
@@ -116,11 +117,11 @@
     artDescEl.textContent = artworkData[index].desc;
   }
 
-  dotEls.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      const i = Number(dot.dataset.goto);
-      if (window.__gsapGalleryST) {
-        const st = window.__gsapGalleryST;
+  tickEls.forEach((tick) => {
+    tick.addEventListener("click", () => {
+      const i = Number(tick.dataset.goto);
+      if (window.__gsapCorridorST) {
+        const st = window.__gsapCorridorST;
         const target = st.start + (st.end - st.start) * (i / (total - 1));
         window.scrollTo({ top: target, behavior: prefersReducedMotion ? "auto" : "smooth" });
       } else {
@@ -132,32 +133,30 @@
   if (!prefersReducedMotion && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
 
-    // matchMedia handles the desktop/mobile boundary live: it tears the pin
-    // (and any inline styles GSAP applied) back down if the viewport is
-    // resized below 900px, instead of leaving a stale fixed-position pin.
+    // matchMedia tears the pin (and any inline styles GSAP applied) back
+    // down if the viewport crosses 900px, instead of leaving a stale
+    // fixed-position pin behind on resize.
     ScrollTrigger.matchMedia({
       "(min-width: 900px)": function () {
-        gallerySection.dataset.mode = "pinned";
+        corridorSection.dataset.mode = "pinned";
 
         const st = ScrollTrigger.create({
-          trigger: ".gallery-pin",
+          trigger: ".corridor-pin",
           start: "top top",
           end: () => "+=" + window.innerHeight * (total - 1) * 0.9,
-          pin: ".gallery-pin",
+          pin: ".corridor-pin",
           scrub: 1,
           onUpdate(self) {
             const idx = Math.min(total - 1, Math.floor(self.progress * total));
             setActive(idx);
-            progressBar.style.width = self.progress * 100 + "%";
           },
         });
-        window.__gsapGalleryST = st;
+        window.__gsapCorridorST = st;
 
         return () => {
-          window.__gsapGalleryST = null;
-          gallerySection.dataset.mode = "stacked";
+          window.__gsapCorridorST = null;
+          corridorSection.dataset.mode = "stacked";
           setActive(0);
-          progressBar.style.width = "0%";
         };
       },
     });
@@ -168,7 +167,7 @@
   const note = document.getElementById("newsletterNote");
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    note.textContent = "Thank you — you're on the list.";
+    note.textContent = "Logged — you're on the list.";
     form.reset();
   });
 })();
