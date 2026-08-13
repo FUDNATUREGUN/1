@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORMWORK — Gallery Built in Concrete</title>
+<meta name="description" content="FORMWORK is a gallery poured into raw concrete and lit by a single skylight — walk a real 3D corridor past seven installations, rendered live in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect x=%2210%22 y=%2210%22 width=%2280%22 height=%2280%22 fill=%22none%22 stroke=%22%23e8b23a%22 stroke-width=%2210%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="spine" aria-hidden="true"></div>
+<div class="cursor-mark" aria-hidden="true"></div>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="#top" class="logo">FORM<span>WORK</span></a>
+    <nav class="main-nav" aria-label="Primary">
+      <a href="#plan">Plan</a>
+      <a href="#corridor">Walk</a>
+      <a href="#makers">Makers</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <a class="btn btn-line btn-small" href="#visit">Book a Walk</a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#plan">Plan</a>
+    <a href="#corridor">Walk</a>
+    <a href="#makers">Makers</a>
+    <a href="#visit">Visit</a>
+    <a class="btn btn-solid" href="#visit">Book a Walk</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO — Room 00, Entrance -->
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="coord hero-coord">ROOM 00 · ENTRANCE · N 51.5074°</p>
+        <h1 class="hero-title">Concrete<br>holds the <span class="outline">light</span>.</h1>
+        <p class="hero-sub">FORMWORK is a gallery poured into raw concrete and lit by one skylight —
+          seven installations, one walk through the building, nothing between you and the work.</p>
+        <div class="hero-actions">
+          <a href="#corridor" class="btn btn-solid">Begin the Walk</a>
+          <a href="#plan" class="btn btn-line">View Floor Plan</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="tilt-scene" id="heroTilt">
+          <div class="plate plate-hero tilt-layer" data-depth="0">
+            <div class="artwork-surface art-1"></div>
+            <div class="spotlight" style="--sx:30%; --sy:20%;"></div>
+          </div>
+          <div class="plate-tag tilt-layer" data-depth="46">
+            <span class="code">A—01</span>
+            <span class="title">Pour No. 4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOOR DIRECTORY -->
+  <section class="directory joint" id="plan">
+    <div class="wrap">
+      <p class="coord directory-label">Floor Directory — Level 1</p>
+      <div class="directory-row">
+        <div class="directory-cell">
+          <p class="room">Room A</p>
+          <p class="dept">Painting</p>
+        </div>
+        <div class="directory-cell">
+          <p class="room">Room B</p>
+          <p class="dept">Print &amp; Etch</p>
+        </div>
+        <div class="directory-cell">
+          <p class="room">Room C</p>
+          <p class="dept">Cast &amp; Relief</p>
+        </div>
+        <div class="directory-cell">
+          <p class="room">Room D</p>
+          <p class="dept">Light Works</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE CORRIDOR — scroll-driven gallery -->
+  <section class="corridor joint" id="corridor" data-mode="stacked">
+    <div class="corridor-heading reveal">
+      <p class="section-kicker"><span class="n">01</span> The Corridor</p>
+      <h2 class="section-title">Seven Rooms.<br>One Walk.</h2>
+      <p class="section-sub">Scroll to move down the corridor — the skylight finds each installation in turn.</p>
+    </div>
+
+    <div class="corridor-pin" id="corridorPin">
+      <!-- 3D mode: a real WebGL corridor you walk down as you scroll -->
+      <canvas id="corridorCanvas" class="corridor-canvas" aria-hidden="true"></canvas>
+
+      <div class="corridor-hud" aria-hidden="true">
+        <p class="corridor-room">Room <span id="idxCurrent">01</span><span class="idx-sep">/</span><span id="idxTotal">07</span></p>
+        <h3 class="artwork-title" id="artTitle">Pour No. 4</h3>
+        <p class="artwork-meta" id="artMeta">Odile Marchetti — 2023 — Pigment in poured resin</p>
+        <p class="artwork-desc" id="artDesc">Cast in the same molds used for the building's own concrete, four pours deep, each layer left to cure before the next.</p>
+        <div class="corridor-rail" id="corridorRail"></div>
+      </div>
+
+      <p class="corridor-hint" aria-hidden="true">Scroll to walk forward · Move to look around</p>
+
+      <!-- fallback: static list, shown on mobile / reduced-motion / no WebGL -->
+      <div class="artwork-list" id="artworkList">
+        <article class="artwork" data-index="0">
+          <div class="plate">
+            <div class="artwork-surface art-1" role="img" aria-label="Pour No. 4 — a glowing field of deep red and gold"></div>
+            <div class="spotlight" style="--sx:30%; --sy:22%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Pour No. 4</p>
+            <p class="artwork-meta">Odile Marchetti — 2023 — Pigment in poured resin</p>
+            <p class="artwork-desc">Cast in the same molds used for the building's own concrete, four pours deep, each layer left to cure before the next.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="1">
+          <div class="plate">
+            <div class="artwork-surface art-2" role="img" aria-label="Joint Line — a cool field of teal and deep blue"></div>
+            <div class="spotlight" style="--sx:70%; --sy:18%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Joint Line</p>
+            <p class="artwork-meta">Kenji Arata — 2022 — Etching on zinc</p>
+            <p class="artwork-desc">Named for the expansion joint it hangs beside — a fault line rendered in etched blue, built to move with the wall.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="2">
+          <div class="plate">
+            <div class="artwork-surface art-3" role="img" aria-label="Skylight Study — a pale gold and cream gradient"></div>
+            <div class="spotlight" style="--sx:25%; --sy:25%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Skylight Study</p>
+            <p class="artwork-meta">Sena Voight — 2024 — Graphite and chalk on paper</p>
+            <p class="artwork-desc">Drawn from a single fixed position over one year, tracking where the roof's light actually falls.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="3">
+          <div class="plate">
+            <div class="artwork-surface art-4" role="img" aria-label="Rebar Bloom — a smoky gradient of burnt orange and black"></div>
+            <div class="spotlight" style="--sx:68%; --sy:24%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Rebar Bloom</p>
+            <p class="artwork-meta">Malik Osei — 2021 — Welded steel and pigment</p>
+            <p class="artwork-desc">Salvaged reinforcement bar from a demolished wing of the building, welded into something that no longer bears weight.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="4">
+          <div class="plate">
+            <div class="artwork-surface art-5" role="img" aria-label="Night Pour — a deep indigo field with faint points of light"></div>
+            <div class="spotlight" style="--sx:32%; --sy:20%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Night Pour</p>
+            <p class="artwork-meta">Ines Calder — 2020 — Oil on raw canvas</p>
+            <p class="artwork-desc">Painted only after the building's lights went out, working by the glow the skylight still held from the day.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="5">
+          <div class="plate">
+            <div class="artwork-surface art-6" role="img" aria-label="Chalk Wash — a soft blush pink and cream wash"></div>
+            <div class="spotlight" style="--sx:26%; --sy:26%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Chalk Wash</p>
+            <p class="artwork-meta">Théo Lindqvist — 2023 — Chalk wash on plaster</p>
+            <p class="artwork-desc">Applied directly to a plaster panel the way a site foreman marks a wall — then left to be read as a painting instead.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="6">
+          <div class="plate">
+            <div class="artwork-surface art-7" role="img" aria-label="Load Bearing — a monochrome field of charcoal gray"></div>
+            <div class="spotlight" style="--sx:70%; --sy:20%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Load Bearing</p>
+            <p class="artwork-meta">Aiko Reyes — 2019 — Cast concrete relief</p>
+            <p class="artwork-desc">A structural column that was never installed, cast instead as a relief — weight without a job to do.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURRENT INSTALLATIONS -->
+  <section class="installations joint" id="makers">
+    <div class="installations-heading reveal">
+      <p class="section-kicker"><span class="n">02</span> Current Installations</p>
+      <h2 class="section-title">Open This Season</h2>
+    </div>
+    <div class="installation-grid">
+      <article class="install-card reveal tilt-card">
+        <div class="install-thumb thumb-a"></div>
+        <p class="install-room">Room B · 14 — 28 Feb</p>
+        <h3>Joint Line</h3>
+        <p class="install-artist">Kenji Arata</p>
+      </article>
+      <article class="install-card reveal tilt-card">
+        <div class="install-thumb thumb-b"></div>
+        <p class="install-room">Room C · 03 — 20 Mar</p>
+        <h3>Rebar Bloom</h3>
+        <p class="install-artist">Malik Osei</p>
+      </article>
+      <article class="install-card reveal tilt-card">
+        <div class="install-thumb thumb-c"></div>
+        <p class="install-room">Room A · 02 — 19 Apr</p>
+        <h3>Chalk Wash</h3>
+        <p class="install-artist">Théo Lindqvist</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- BUILDING FACTS -->
+  <section class="facts joint">
+    <div class="facts-plate">
+      <div class="fact reveal">
+        <span class="fact-num">120+</span>
+        <span class="fact-label">Artists Shown</span>
+      </div>
+      <div class="fact reveal">
+        <span class="fact-num">34</span>
+        <span class="fact-label">Countries Represented</span>
+      </div>
+      <div class="fact reveal">
+        <span class="fact-num">15</span>
+        <span class="fact-label">Years on This Site</span>
+      </div>
+      <div class="fact reveal">
+        <span class="fact-num">900+</span>
+        <span class="fact-label">Works Installed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA — cornerstone plaque -->
+  <section class="cta-band" id="visit">
+    <div class="cta-plate reveal">
+      <span class="cta-corner tl" aria-hidden="true"></span>
+      <span class="cta-corner br" aria-hidden="true"></span>
+      <p class="section-kicker" style="justify-content:center;"><span class="n">03</span> Visit</p>
+      <h2 class="cta-title">Walk the Building.</h2>
+      <p class="cta-sub">Open Tuesday through Sunday. Out-of-hours walks available by appointment.</p>
+      <a href="#" class="btn btn-solid btn-large">Book a Walk</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer joint">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <p class="logo">FORM<span>WORK</span></p>
+      <p class="footer-tag">A gallery poured into concrete, lit by one skylight.</p>
+      <div class="social-row">
+        <a href="#" aria-label="FORMWORK on Instagram">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>
+        </a>
+        <a href="#" aria-label="FORMWORK on X">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.9l-5.4-6.7L4.4 22H1.3l8.2-9.3L1 2h7l4.9 6.1L18.9 2Zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20Z"/></svg>
+        </a>
+        <a href="#" aria-label="FORMWORK on Pinterest">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18"/><path d="M9 18c1-3 1.6-5.4 2-7.2M12 12.2c.3 1 1.4 1.7 2.5 1.2 1.5-.7 2-2.6 1.5-4.2-.6-1.8-2.5-2.6-4.2-2-1.9.6-2.8 2.6-2.2 4.4"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <p class="footer-heading">Directory</p>
+      <a href="#plan">Floor Plan</a>
+      <a href="#corridor">The Corridor</a>
+      <a href="#makers">Makers</a>
+      <a href="#">Press</a>
+    </div>
+
+    <div class="footer-col">
+      <p class="footer-heading">Visit</p>
+      <p class="footer-text">14 Marbury Lane<br>London, W1 4QS</p>
+      <p class="footer-text">Tue–Sun, 11:00–19:00</p>
+    </div>
+
+    <div class="footer-col footer-newsletter">
+      <p class="footer-heading">Site Bulletin</p>
+      <p class="footer-text">New installations, once a month.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <label class="sr-only" for="newsletterEmail">Email address</label>
+        <input id="newsletterEmail" type="email" placeholder="you@email.com" required autocomplete="email">
+        <button type="submit" aria-label="Subscribe">→</button>
+      </form>
+      <p class="newsletter-note" id="newsletterNote" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 FORMWORK. All rights reserved.</p>
+    <p>Poured, cured, and kept open.</p>
+  </div>
+</footer>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/corridor3d.js"></script>
+</body>
+</html>
