@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FORMWORK — Gallery Built in Concrete</title>
-<meta name="description" content="FORMWORK is a gallery poured into raw concrete and lit by a single skylight — seven installations, one walk through the building.">
+<meta name="description" content="FORMWORK is a gallery poured into raw concrete and lit by a single skylight — walk a real 3D corridor past seven installations, rendered live in the browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect x=%2210%22 y=%2210%22 width=%2280%22 height=%2280%22 fill=%22none%22 stroke=%22%23e8b23a%22 stroke-width=%2210%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,10 +59,12 @@
       </div>
 
       <div class="hero-visual" aria-hidden="true">
-        <div class="plate plate-hero">
-          <div class="artwork-surface art-1"></div>
-          <div class="spotlight" style="--sx:30%; --sy:20%;"></div>
-          <div class="plate-tag">
+        <div class="tilt-scene" id="heroTilt">
+          <div class="plate plate-hero tilt-layer" data-depth="0">
+            <div class="artwork-surface art-1"></div>
+            <div class="spotlight" style="--sx:30%; --sy:20%;"></div>
+          </div>
+          <div class="plate-tag tilt-layer" data-depth="46">
             <span class="code">A—01</span>
             <span class="title">Pour No. 4</span>
           </div>
@@ -104,96 +106,99 @@
       <p class="section-sub">Scroll to move down the corridor — the skylight finds each installation in turn.</p>
     </div>
 
-    <div class="corridor-pin">
-      <div class="corridor-stage">
-        <div class="artwork-list" id="artworkList">
-          <article class="artwork active" data-index="0">
-            <div class="plate">
-              <div class="artwork-surface art-1" role="img" aria-label="Pour No. 4 — a glowing field of deep red and gold"></div>
-              <div class="spotlight" style="--sx:30%; --sy:22%;"></div>
-            </div>
-            <div class="artwork-caption">
-              <p class="artwork-title">Pour No. 4</p>
-              <p class="artwork-meta">Odile Marchetti — 2023 — Pigment in poured resin</p>
-              <p class="artwork-desc">Cast in the same molds used for the building's own concrete, four pours deep, each layer left to cure before the next.</p>
-            </div>
-          </article>
-          <article class="artwork" data-index="1">
-            <div class="plate">
-              <div class="artwork-surface art-2" role="img" aria-label="Joint Line — a cool field of teal and deep blue"></div>
-              <div class="spotlight" style="--sx:70%; --sy:18%;"></div>
-            </div>
-            <div class="artwork-caption">
-              <p class="artwork-title">Joint Line</p>
-              <p class="artwork-meta">Kenji Arata — 2022 — Etching on zinc</p>
-              <p class="artwork-desc">Named for the expansion joint it hangs beside — a fault line rendered in etched blue, built to move with the wall.</p>
-            </div>
-          </article>
-          <article class="artwork" data-index="2">
-            <div class="plate">
-              <div class="artwork-surface art-3" role="img" aria-label="Skylight Study — a pale gold and cream gradient"></div>
-              <div class="spotlight" style="--sx:25%; --sy:25%;"></div>
-            </div>
-            <div class="artwork-caption">
-              <p class="artwork-title">Skylight Study</p>
-              <p class="artwork-meta">Sena Voight — 2024 — Graphite and chalk on paper</p>
-              <p class="artwork-desc">Drawn from a single fixed position over one year, tracking where the roof's light actually falls.</p>
-            </div>
-          </article>
-          <article class="artwork" data-index="3">
-            <div class="plate">
-              <div class="artwork-surface art-4" role="img" aria-label="Rebar Bloom — a smoky gradient of burnt orange and black"></div>
-              <div class="spotlight" style="--sx:68%; --sy:24%;"></div>
-            </div>
-            <div class="artwork-caption">
-              <p class="artwork-title">Rebar Bloom</p>
-              <p class="artwork-meta">Malik Osei — 2021 — Welded steel and pigment</p>
-              <p class="artwork-desc">Salvaged reinforcement bar from a demolished wing of the building, welded into something that no longer bears weight.</p>
-            </div>
-          </article>
-          <article class="artwork" data-index="4">
-            <div class="plate">
-              <div class="artwork-surface art-5" role="img" aria-label="Night Pour — a deep indigo field with faint points of light"></div>
-              <div class="spotlight" style="--sx:32%; --sy:20%;"></div>
-            </div>
-            <div class="artwork-caption">
-              <p class="artwork-title">Night Pour</p>
-              <p class="artwork-meta">Ines Calder — 2020 — Oil on raw canvas</p>
-              <p class="artwork-desc">Painted only after the building's lights went out, working by the glow the skylight still held from the day.</p>
-            </div>
-          </article>
-          <article class="artwork" data-index="5">
-            <div class="plate">
-              <div class="artwork-surface art-6" role="img" aria-label="Chalk Wash — a soft blush pink and cream wash"></div>
-              <div class="spotlight" style="--sx:26%; --sy:26%;"></div>
-            </div>
-            <div class="artwork-caption">
-              <p class="artwork-title">Chalk Wash</p>
-              <p class="artwork-meta">Théo Lindqvist — 2023 — Chalk wash on plaster</p>
-              <p class="artwork-desc">Applied directly to a plaster panel the way a site foreman marks a wall — then left to be read as a painting instead.</p>
-            </div>
-          </article>
-          <article class="artwork" data-index="6">
-            <div class="plate">
-              <div class="artwork-surface art-7" role="img" aria-label="Load Bearing — a monochrome field of charcoal gray"></div>
-              <div class="spotlight" style="--sx:70%; --sy:20%;"></div>
-            </div>
-            <div class="artwork-caption">
-              <p class="artwork-title">Load Bearing</p>
-              <p class="artwork-meta">Aiko Reyes — 2019 — Cast concrete relief</p>
-              <p class="artwork-desc">A structural column that was never installed, cast instead as a relief — weight without a job to do.</p>
-            </div>
-          </article>
-        </div>
-      </div>
+    <div class="corridor-pin" id="corridorPin">
+      <!-- 3D mode: a real WebGL corridor you walk down as you scroll -->
+      <canvas id="corridorCanvas" class="corridor-canvas" aria-hidden="true"></canvas>
 
-      <div class="corridor-info" aria-hidden="true">
+      <div class="corridor-hud" aria-hidden="true">
         <p class="corridor-room">Room <span id="idxCurrent">01</span><span class="idx-sep">/</span><span id="idxTotal">07</span></p>
         <h3 class="artwork-title" id="artTitle">Pour No. 4</h3>
         <p class="artwork-meta" id="artMeta">Odile Marchetti — 2023 — Pigment in poured resin</p>
         <p class="artwork-desc" id="artDesc">Cast in the same molds used for the building's own concrete, four pours deep, each layer left to cure before the next.</p>
-
         <div class="corridor-rail" id="corridorRail"></div>
+      </div>
+
+      <p class="corridor-hint" aria-hidden="true">Scroll to walk forward · Move to look around</p>
+
+      <!-- fallback: static list, shown on mobile / reduced-motion / no WebGL -->
+      <div class="artwork-list" id="artworkList">
+        <article class="artwork" data-index="0">
+          <div class="plate">
+            <div class="artwork-surface art-1" role="img" aria-label="Pour No. 4 — a glowing field of deep red and gold"></div>
+            <div class="spotlight" style="--sx:30%; --sy:22%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Pour No. 4</p>
+            <p class="artwork-meta">Odile Marchetti — 2023 — Pigment in poured resin</p>
+            <p class="artwork-desc">Cast in the same molds used for the building's own concrete, four pours deep, each layer left to cure before the next.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="1">
+          <div class="plate">
+            <div class="artwork-surface art-2" role="img" aria-label="Joint Line — a cool field of teal and deep blue"></div>
+            <div class="spotlight" style="--sx:70%; --sy:18%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Joint Line</p>
+            <p class="artwork-meta">Kenji Arata — 2022 — Etching on zinc</p>
+            <p class="artwork-desc">Named for the expansion joint it hangs beside — a fault line rendered in etched blue, built to move with the wall.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="2">
+          <div class="plate">
+            <div class="artwork-surface art-3" role="img" aria-label="Skylight Study — a pale gold and cream gradient"></div>
+            <div class="spotlight" style="--sx:25%; --sy:25%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Skylight Study</p>
+            <p class="artwork-meta">Sena Voight — 2024 — Graphite and chalk on paper</p>
+            <p class="artwork-desc">Drawn from a single fixed position over one year, tracking where the roof's light actually falls.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="3">
+          <div class="plate">
+            <div class="artwork-surface art-4" role="img" aria-label="Rebar Bloom — a smoky gradient of burnt orange and black"></div>
+            <div class="spotlight" style="--sx:68%; --sy:24%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Rebar Bloom</p>
+            <p class="artwork-meta">Malik Osei — 2021 — Welded steel and pigment</p>
+            <p class="artwork-desc">Salvaged reinforcement bar from a demolished wing of the building, welded into something that no longer bears weight.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="4">
+          <div class="plate">
+            <div class="artwork-surface art-5" role="img" aria-label="Night Pour — a deep indigo field with faint points of light"></div>
+            <div class="spotlight" style="--sx:32%; --sy:20%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Night Pour</p>
+            <p class="artwork-meta">Ines Calder — 2020 — Oil on raw canvas</p>
+            <p class="artwork-desc">Painted only after the building's lights went out, working by the glow the skylight still held from the day.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="5">
+          <div class="plate">
+            <div class="artwork-surface art-6" role="img" aria-label="Chalk Wash — a soft blush pink and cream wash"></div>
+            <div class="spotlight" style="--sx:26%; --sy:26%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Chalk Wash</p>
+            <p class="artwork-meta">Théo Lindqvist — 2023 — Chalk wash on plaster</p>
+            <p class="artwork-desc">Applied directly to a plaster panel the way a site foreman marks a wall — then left to be read as a painting instead.</p>
+          </div>
+        </article>
+        <article class="artwork" data-index="6">
+          <div class="plate">
+            <div class="artwork-surface art-7" role="img" aria-label="Load Bearing — a monochrome field of charcoal gray"></div>
+            <div class="spotlight" style="--sx:70%; --sy:20%;"></div>
+          </div>
+          <div class="artwork-caption">
+            <p class="artwork-title">Load Bearing</p>
+            <p class="artwork-meta">Aiko Reyes — 2019 — Cast concrete relief</p>
+            <p class="artwork-desc">A structural column that was never installed, cast instead as a relief — weight without a job to do.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -205,19 +210,19 @@
       <h2 class="section-title">Open This Season</h2>
     </div>
     <div class="installation-grid">
-      <article class="install-card reveal">
+      <article class="install-card reveal tilt-card">
         <div class="install-thumb thumb-a"></div>
         <p class="install-room">Room B · 14 — 28 Feb</p>
         <h3>Joint Line</h3>
         <p class="install-artist">Kenji Arata</p>
       </article>
-      <article class="install-card reveal">
+      <article class="install-card reveal tilt-card">
         <div class="install-thumb thumb-b"></div>
         <p class="install-room">Room C · 03 — 20 Mar</p>
         <h3>Rebar Bloom</h3>
         <p class="install-artist">Malik Osei</p>
       </article>
-      <article class="install-card reveal">
+      <article class="install-card reveal tilt-card">
         <div class="install-thumb thumb-c"></div>
         <p class="install-room">Room A · 02 — 19 Apr</p>
         <h3>Chalk Wash</h3>
@@ -315,5 +320,6 @@
 <script src="js/vendor/gsap.min.js"></script>
 <script src="js/vendor/ScrollTrigger.min.js"></script>
 <script src="js/main.js"></script>
+<script type="module" src="js/corridor3d.js"></script>
 </body>
 </html>

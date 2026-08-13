@@ -2,6 +2,7 @@
   "use strict";
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasHover = window.matchMedia("(hover: hover)").matches;
 
   /* ---------------- Header scroll state ---------------- */
   const header = document.getElementById("siteHeader");
@@ -27,7 +28,7 @@
   );
 
   /* ---------------- Cursor mark (hard-edged, not a soft glow) ---------------- */
-  if (!prefersReducedMotion && window.matchMedia("(hover: hover)").matches) {
+  if (!prefersReducedMotion && hasHover) {
     const cursor = document.querySelector(".cursor-mark");
     let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
     let tx = cx, ty = cy;
@@ -51,6 +52,50 @@
     requestAnimationFrame(raf);
   }
 
+  /* ---------------- Hero: real 3D parallax (layers at different depths) ---------------- */
+  if (!prefersReducedMotion && hasHover) {
+    const scene = document.getElementById("heroTilt");
+    if (scene) {
+      const layers = Array.from(scene.querySelectorAll(".tilt-layer"));
+      let rx = 0, ry = 0, trx = 0, try_ = 0;
+
+      scene.addEventListener("mousemove", (e) => {
+        const rect = scene.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        try_ = px * 14;
+        trx = py * -10;
+      });
+      scene.addEventListener("mouseleave", () => { trx = 0; try_ = 0; });
+
+      const raf = () => {
+        rx += (trx - rx) * 0.08;
+        ry += (try_ - ry) * 0.08;
+        layers.forEach((layer) => {
+          const depth = Number(layer.dataset.depth || 0);
+          layer.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${depth}px)`;
+        });
+        requestAnimationFrame(raf);
+      };
+      requestAnimationFrame(raf);
+    }
+  }
+
+  /* ---------------- Installation cards: 3D tilt toward cursor ---------------- */
+  if (!prefersReducedMotion && hasHover) {
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateX(${py * -8}deg) rotateY(${px * 10}deg) translateY(-4px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+  }
+
   /* ---------------- Scroll reveal (shutter) ---------------- */
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !prefersReducedMotion) {
@@ -68,98 +113,6 @@
     revealEls.forEach((el) => io.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("is-visible"));
-  }
-
-  /* ---------------- The Corridor: scroll-driven gallery ---------------- */
-  const corridorSection = document.getElementById("corridor");
-  const artworks = Array.from(document.querySelectorAll(".artwork"));
-  const total = artworks.length;
-
-  const idxCurrentEl = document.getElementById("idxCurrent");
-  const idxTotalEl = document.getElementById("idxTotal");
-  const artTitleEl = document.getElementById("artTitle");
-  const artMetaEl = document.getElementById("artMeta");
-  const artDescEl = document.getElementById("artDesc");
-  const railWrap = document.getElementById("corridorRail");
-
-  idxTotalEl.textContent = String(total).padStart(2, "0");
-
-  const artworkData = artworks.map((art) => ({
-    title: art.querySelector(".artwork-title").textContent,
-    meta: art.querySelector(".artwork-meta").textContent,
-    desc: art.querySelector(".artwork-desc").textContent,
-  }));
-
-  railWrap.innerHTML = artworkData
-    .map((_, i) => `<button type="button" class="tick${i === 0 ? " current" : ""}" data-goto="${i}" aria-label="Go to room ${i + 1}"></button>`)
-    .join("");
-  const tickEls = Array.from(railWrap.querySelectorAll(".tick"));
-
-  let activeIndex = 0;
-  function setActive(index) {
-    if (index === activeIndex && artworks[index].classList.contains("active")) return;
-    activeIndex = index;
-
-    artworks.forEach((art, i) => {
-      const isActive = i === index;
-      art.classList.toggle("active", isActive);
-      art.querySelector(".artwork-surface").setAttribute("aria-hidden", String(!isActive));
-    });
-
-    tickEls.forEach((tick, i) => {
-      tick.classList.toggle("done", i < index);
-      tick.classList.toggle("current", i === index);
-    });
-
-    idxCurrentEl.textContent = String(index + 1).padStart(2, "0");
-    artTitleEl.textContent = artworkData[index].title;
-    artMetaEl.textContent = artworkData[index].meta;
-    artDescEl.textContent = artworkData[index].desc;
-  }
-
-  tickEls.forEach((tick) => {
-    tick.addEventListener("click", () => {
-      const i = Number(tick.dataset.goto);
-      if (window.__gsapCorridorST) {
-        const st = window.__gsapCorridorST;
-        const target = st.start + (st.end - st.start) * (i / (total - 1));
-        window.scrollTo({ top: target, behavior: prefersReducedMotion ? "auto" : "smooth" });
-      } else {
-        artworks[i].scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
-      }
-    });
-  });
-
-  if (!prefersReducedMotion && window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-
-    // matchMedia tears the pin (and any inline styles GSAP applied) back
-    // down if the viewport crosses 900px, instead of leaving a stale
-    // fixed-position pin behind on resize.
-    ScrollTrigger.matchMedia({
-      "(min-width: 900px)": function () {
-        corridorSection.dataset.mode = "pinned";
-
-        const st = ScrollTrigger.create({
-          trigger: ".corridor-pin",
-          start: "top top",
-          end: () => "+=" + window.innerHeight * (total - 1) * 0.9,
-          pin: ".corridor-pin",
-          scrub: 1,
-          onUpdate(self) {
-            const idx = Math.min(total - 1, Math.floor(self.progress * total));
-            setActive(idx);
-          },
-        });
-        window.__gsapCorridorST = st;
-
-        return () => {
-          window.__gsapCorridorST = null;
-          corridorSection.dataset.mode = "stacked";
-          setActive(0);
-        };
-      },
-    });
   }
 
   /* ---------------- Newsletter (static demo) ---------------- */
